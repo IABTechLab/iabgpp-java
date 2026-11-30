@@ -5,12 +5,12 @@ import com.iab.gpp.encoder.base64.CompressedBase64UrlEncoder;
 import com.iab.gpp.encoder.bitstring.BitString;
 import com.iab.gpp.encoder.field.UsNatField;
 
-public final class UsNatCoreSegment extends AbstractBase64Segment<UsNatField> {
+public final class UsNatLegacyCoreSegment extends AbstractBase64Segment<UsNatField> {
 
   private static final int VERSION_LENGTH = 6;
 
-  public UsNatCoreSegment() {
-    super(UsNatField.USNAT_CORE_SEGMENT_FIELD_NAMES, false);
+  public UsNatLegacyCoreSegment() {
+    super(UsNatField.USNAT_LEGACY_CORE_SEGMENT_FIELD_NAMES, true);
   }
 
   protected AbstractBase64UrlEncoder getBase64UrlEncoder() {

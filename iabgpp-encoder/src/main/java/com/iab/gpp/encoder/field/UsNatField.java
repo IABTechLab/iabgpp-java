@@ -4,6 +4,7 @@ import com.iab.gpp.encoder.bitstring.BitString;
 import com.iab.gpp.encoder.datatype.AbstractDirtyableBitStringDataType;
 import com.iab.gpp.encoder.datatype.DataType;
 import com.iab.gpp.encoder.datatype.EncodableBoolean;
+import com.iab.gpp.encoder.datatype.EncodableFibonacciIntegerRange;
 import com.iab.gpp.encoder.datatype.EncodableFixedInteger;
 import com.iab.gpp.encoder.datatype.FixedIntegerList;
 import com.iab.gpp.encoder.datatype.UnencodableBoolean;
@@ -15,7 +16,20 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public enum UsNatField implements FieldKey {
-  VERSION(new EncodableFixedInteger<>("Version", 6, UsNat.VERSION)),
+  SECTION_ID(new EncodableFixedInteger<>("SectionId", 6, UsNat.ID)),
+  VERSION(
+      new EncodableFixedInteger<>("Version", 6, UsNat.VERSION, n -> n >= 1 && n <= UsNat.VERSION)),
+  SUB_SECTIONS(new EncodableFibonacciIntegerRange<>("SubSections")),
+
+  MSPA_VERSION(new EncodableFixedInteger<>("MspaVersion", 6, 0)),
+  MSPA_NOTICE(new EncodableFixedInteger<>("MspaNotice", 2, 2, VALIDATOR_12)),
+  MSPA_OPT_OUT(new EncodableFixedInteger<>("MspaOptOut", 2, 0, VALIDATOR_012)),
+  MSPA_ID(new EncodableFixedInteger<>("MspaId", 14, 0, n -> n >= 0 && n < (1 << 14))),
+
+  SUBSECTION_TYPE(new EncodableFixedInteger<>("SubsectionType", 2, 1)),
+  GPC(new EncodableBoolean<>("Gpc", false)),
+
+  // version 1 and 2 fields
   SHARING_NOTICE(new EncodableFixedInteger<>("SharingNotice", 2, 0, VALIDATOR_012)),
   SALE_OPT_OUT_NOTICE(new EncodableFixedInteger<>("SaleOptOutNotice", 2, 0, VALIDATOR_012)),
   SHARING_OPT_OUT_NOTICE(new EncodableFixedInteger<>("SharingOptOutNotice", 2, 0, VALIDATOR_012)),
@@ -47,8 +61,7 @@ public enum UsNatField implements FieldKey {
       new EncodableFixedInteger<>("MspaServiceProviderMode", 2, 0, VALIDATOR_012)),
 
   GPC_SEGMENT_TYPE(new EncodableFixedInteger<>("GpcSegmentType", 2, 1)),
-  GPC_SEGMENT_INCLUDED(new UnencodableBoolean<>("GpcSegmentIncluded", true)),
-  GPC(new EncodableBoolean<>("Gpc", false));
+  GPC_SEGMENT_INCLUDED(new UnencodableBoolean<>("GpcSegmentIncluded", true));
 
   private final DataType<UsNatField, ?> type;
 
@@ -61,7 +74,20 @@ public enum UsNatField implements FieldKey {
     return type;
   }
 
+  public static final FieldNames<UsNatField> USNAT_HEADER_SEGMENT_FIELD_NAMES =
+      new FieldNames<>(UsNatField.SECTION_ID, UsNatField.VERSION, UsNatField.SUB_SECTIONS);
+
   public static final FieldNames<UsNatField> USNAT_CORE_SEGMENT_FIELD_NAMES =
+      new FieldNames<>(
+          UsNatField.MSPA_VERSION,
+          UsNatField.MSPA_NOTICE,
+          UsNatField.MSPA_OPT_OUT,
+          UsNatField.MSPA_ID);
+
+  public static final FieldNames<UsNatField> USNAT_GPC_SEGMENT_FIELD_NAMES =
+      new FieldNames<>(UsNatField.SUBSECTION_TYPE, UsNatField.GPC);
+
+  public static final FieldNames<UsNatField> USNAT_LEGACY_CORE_SEGMENT_FIELD_NAMES =
       new FieldNames<>(
           UsNatField.VERSION,
           UsNatField.SHARING_NOTICE,
@@ -80,11 +106,11 @@ public enum UsNatField implements FieldKey {
           UsNatField.MSPA_OPT_OUT_OPTION_MODE,
           UsNatField.MSPA_SERVICE_PROVIDER_MODE);
 
-  public static final FieldNames<UsNatField> USNAT_GPC_SEGMENT_FIELD_NAMES =
+  public static final FieldNames<UsNatField> USNAT_LEGACY_GPC_SEGMENT_FIELD_NAMES =
       new FieldNames<>(
           UsNatField.GPC_SEGMENT_TYPE, UsNatField.GPC_SEGMENT_INCLUDED, UsNatField.GPC);
 
-  // used for usnat v1 to v2 conversion, see note in UsNatCoreSegment
+  // used for usnat v1 to v2 conversion, see note in UsNatLegacyCoreSegment
   private static final class EncodableFlexibleIntegerList
       extends AbstractDirtyableBitStringDataType<UsNatField, FixedIntegerList> {
 

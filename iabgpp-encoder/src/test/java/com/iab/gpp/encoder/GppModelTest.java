@@ -167,7 +167,7 @@ public class GppModelTest {
 
     String gppString = gppModel.encode();
     Assertions.assertEquals(
-        "DBACOcGA~CPSG_8APSG_8AAAAAAENAAFgAAAAAAAAAAAAAAAAAAAA.IAAA~BPSG_8APSG_8AAAAAAENAACAAAAAAAAAAAAAAAAAAA.YAAAAAAAAAA~1---~CAAAAAAAAABA.QA~BAAAAABA.QA~BAAAABA~BAAAAEA.QA~BAAAAAQA~BAAAAAEA.QA~BAAAAABA~BAAAAABA.QA~BAAAAAABAA.QA~BAAAAAQA.QA~BAAAAAABAA.QA~BAAAAAQA.QA~BAAAAAQA.QA~BAAAAABA.QA~BAAAAAAAQA.QA~BAAAAAQA.QA~BAAAAAQA.QA~YBAA.AQAA~ZBAA.AQAA~aBAA.AQAA~bBAA.AQAA",
+        "DBACOcGA~CPSG_8APSG_8AAAAAAENAAFgAAAAAAAAAAAAAAAAAAAA.IAAA~BPSG_8APSG_8AAAAAAENAACAAAAAAAAAAAAAAAAAAA.YAAAAAAAAAA~1---~HDABYA.AgAA.QA~BAAAAABA.QA~BAAAABA~BAAAAEA.QA~BAAAAAQA~BAAAAAEA.QA~BAAAAABA~BAAAAABA.QA~BAAAAAABAA.QA~BAAAAAQA.QA~BAAAAAABAA.QA~BAAAAAQA.QA~BAAAAAQA.QA~BAAAAABA.QA~BAAAAAAAQA.QA~BAAAAAQA.QA~BAAAAAQA.QA~YBAA.AQAA~ZBAA.AQAA~aBAA.AQAA~bBAA.AQAA",
         gppString);
   }
 
@@ -789,6 +789,25 @@ public class GppModelTest {
     GppModel gppModel = new GppModel("DBABLA~BVQqAAAAAgA.QA");
     Assertions.assertEquals("BVQqAAAAAgA.QA", gppModel.getUsNatSection().encode());
     gppModel.getFieldValue(UsNat.NAME, UsNatField.VERSION);
+  }
+
+  @Test
+  public void testUsNatV3() {
+    GppModel gppModel = new GppModel("DBABLA~HDABYA.BYTS.YA");
+    Assertions.assertEquals(3, gppModel.getFieldValue(UsNat.NAME, UsNatField.VERSION));
+    Assertions.assertEquals(1, gppModel.getFieldValue(UsNat.NAME, UsNatField.MSPA_NOTICE));
+    Assertions.assertEquals(2, gppModel.getFieldValue(UsNat.NAME, UsNatField.MSPA_OPT_OUT));
+    Assertions.assertEquals(1234, gppModel.getFieldValue(UsNat.NAME, UsNatField.MSPA_ID));
+    Assertions.assertEquals(true, gppModel.getFieldValue(UsNat.NAME, UsNatField.GPC));
+    Assertions.assertEquals("DBABLA~HDABYA.BYTS.YA", gppModel.encode());
+
+    GppModel encoded = new GppModel();
+    encoded.setFieldValue(UsNat.NAME, UsNatField.MSPA_VERSION, 1);
+    encoded.setFieldValue(UsNat.NAME, UsNatField.MSPA_NOTICE, 1);
+    encoded.setFieldValue(UsNat.NAME, UsNatField.MSPA_OPT_OUT, 2);
+    encoded.setFieldValue(UsNat.NAME, UsNatField.MSPA_ID, 1234);
+    encoded.setFieldValue(UsNat.NAME, UsNatField.GPC, true);
+    Assertions.assertEquals("DBABLA~HDABYA.BYTS.YA", encoded.encode());
   }
 
   @Test
