@@ -159,12 +159,12 @@ public final class BitString {
     return bitSet.readInt(from, to);
   }
 
-  // used for usnat v1 to v2 conversion, see note in UsNatCoreSegment
+  // used for usnat v1 to v2 conversion, see note in UsNatLegacyCoreSegment
   public int peekInt(int length) {
     return bitSet.readInt(0, length);
   }
 
-  // used for usnat v1 to v2 conversion, see note in UsNatCoreSegment
+  // used for usnat v1 to v2 conversion, see note in UsNatLegacyCoreSegment
   public void putInt(int value, int length) {
     int mask = 1 << length;
     if (value >= mask) {
