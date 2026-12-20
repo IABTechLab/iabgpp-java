@@ -190,6 +190,15 @@ public class GppModelTest {
   }
 
   @Test
+  public void testDecodeSingleCharacterPrefixThrowsDecodingException() {
+    Assertions.assertThrows(
+        DecodingException.class,
+        () -> {
+          new GppModel("D").getHeader();
+        });
+  }
+
+  @Test
   public void testEncodeUspv1() {
     GppModel gppModel = new GppModel();
     Assertions.assertEquals(false, gppModel.hasSection(UspV1.ID));
